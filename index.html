@@ -1102,7 +1102,7 @@
       </header>
       <div class="settings-grid">
         <div class="settings-card full-width">
-          <div class="settings-note" style="margin-top:0">&#x203B; 이 대시보드는 스프레드시트 ID <code>1OiHdw4mfEg_4rfPaLsVnCCBJVuDRpoNEaC4waW5NcdI</code>에 고정 연동되어 있으며, <code>매출데이터</code>(일별 기준 A1:M13 · 월별 확정 O1:AE14) · <code>일별 데이터</code>(A1:X500) 두 시트를 자동으로 읽어옵니다. 우측 상단 &#39;스프레드시트&#39; 버튼으로 바로 열 수 있어요.</div>
+          <div class="settings-note" style="margin-top:0">&#x203B; 이 대시보드는 스프레드시트 ID <code>1OiHdw4mfEg_4rfPaLsVnCCBJVuDRpoNEaC4waW5NcdI</code>에 고정 연동되어 있으며, <code>매출데이터</code>(일별 기준 A1:M13 · 월별 확정 O1:AE14) · <code>일별 데이터</code>(A1:AA500) 두 시트를 자동으로 읽어옵니다. 우측 상단 &#39;스프레드시트&#39; 버튼으로 바로 열 수 있어요.</div>
         </div>
         <div class="settings-card full-width">
           <div class="settings-section-title">매출데이터 시트 구성 가이드 · 일별 목표 A:M / 월별 확정 O:AA</div>
@@ -1161,6 +1161,9 @@
                 <tr><td>V열</td><td>예상상환비 (원)</td><td>0</td><td>해당 일자에 계획된 상환비</td></tr>
                 <tr><td>W열</td><td>실제상환비 (원)</td><td>0</td><td>해당 일자에 실제 집행된 상환비</td></tr>
                 <tr><td>X열</td><td>상환비 특이사항 (선택)</td><td></td><td>예상과 다를 때 사유 기재</td></tr>
+<tr><td>Y열</td><td>예상기타수입 (원)</td><td>0</td><td>해당 날짜의 예상 수입을 현금수지에 가산</td></tr>
+<tr><td>Z열</td><td>실제기타수입 (원)</td><td>0</td><td>해당 날짜의 실제 수입을 현금수지에 가산</td></tr>
+<tr><td>AA열</td><td>기타수입 특이사항 (선택)</td><td></td><td>현금수지 상세보기에서 확인</td></tr>
               </tbody>
             </table>
           </div>
@@ -1394,7 +1397,7 @@ var SHEET_RANGE         = 'A1:M13';
 var MONTHLY_CONFIRMED_RANGE = 'O1:AE14';
 var MONTHLY_2025_RANGE = 'O17:AE30'; // 2025년 월별 표 (형식 동일) — 차입금 누적 현황에 사용
 var WEEKLY_SHEET_NAME   = '일별 데이터';
-var WEEKLY_SHEET_RANGE  = 'A1:X500';
+var WEEKLY_SHEET_RANGE  = 'A1:AA500';
 var FVA_SHEET_NAME      = '예측대비실적';
 var FVA_SHEET_RANGE     = 'A1:Z100';
 var forecastActualRows  = [];
@@ -1833,11 +1836,11 @@ function renderDailyCumulative(){
   if(/^\d{1,2}[.\/-]\d{1,2}$/.test(String(planRow[12]||'').trim())){var dateParts=String(planRow[12]).trim().split(/[.\/-]/);sheetCapitalDate=year+'-'+pad2(dateParts[0])+'-'+pad2(dateParts[1])}
   meetingEvalCapitalDate=sheetCapitalDate.startsWith(capitalDatePrefix)&&dateFlexible(sheetCapitalDate)&&dateFlexible(sheetCapitalDate).getMonth()===month-1?sheetCapitalDate:'';
   var headers=(meetingEvalDailyValues[0]||[]).map(norm),idx=function(names,fallback){var aliases=names.map(norm),i=headers.findIndex(function(h){return aliases.includes(h)});if(i<0)i=headers.findIndex(function(h){return aliases.some(function(a){return h.includes(a)})});return i>=0?i:fallback};
-  var col={date:idx(['날짜','일자'],0),revenue:idx(['전체매출','전체매출액','매출'],1),settlement:idx(['전체정산','전체정산액','정산'],2),ownNaver:idx(['자사+네이버 일평균매출','자사+네이버매출'],3),ownNaverSettlement:idx(['자사+네이버 일평균정산','자사+네이버정산'],4),expectedMonthlySettlement:idx(['예상 월정산','예상월정산'],5),actualMonthlySettlement:idx(['실제 월정산','실제월정산'],6),monthlySettlementNote:idx(['월정산 특이사항','월정산비고'],7),expectedOtherRevenue:idx(['예상 기타매출(B2B등)','예상기타매출'],8),actualOtherRevenue:idx(['실제 기타매출(B2B등)','실제기타매출'],9),ad:idx(['통합일평균광고비','통합 광고비','광고비'],10),adCharge:idx(['통합일평균광고충전','통합 광고충전','광고충전'],11),expOrder:idx(['예상발주비'],12),order:idx(['실제발주비'],13),orderNote:idx(['발주비 특이사항','발주비비고'],14),expFixed:idx(['예상고정비'],15),fixed:idx(['실제고정비'],16),fixedNote:idx(['고정비 특이사항','고정비비고'],17),expVariable:idx(['예상변동비'],18),variable:idx(['실제변동비'],19),expRepay:idx(['예상상환비','예상 상환비'],21),repay:idx(['실제상환비','실제 상환비'],22)};
+  var col={date:idx(['날짜','일자'],0),revenue:idx(['전체매출','전체매출액','매출'],1),settlement:idx(['전체정산','전체정산액','정산'],2),ownNaver:idx(['자사+네이버 일평균매출','자사+네이버매출'],3),ownNaverSettlement:idx(['자사+네이버 일평균정산','자사+네이버정산'],4),expectedMonthlySettlement:idx(['예상 월정산','예상월정산'],5),actualMonthlySettlement:idx(['실제 월정산','실제월정산'],6),monthlySettlementNote:idx(['월정산 특이사항','월정산비고'],7),expectedOtherRevenue:idx(['예상 기타매출(B2B등)','예상기타매출'],8),actualOtherRevenue:idx(['실제 기타매출(B2B등)','실제기타매출'],9),ad:idx(['통합일평균광고비','통합 광고비','광고비'],10),adCharge:idx(['통합일평균광고충전','통합 광고충전','광고충전'],11),expOrder:idx(['예상발주비'],12),order:idx(['실제발주비'],13),orderNote:idx(['발주비 특이사항','발주비비고'],14),expFixed:idx(['예상고정비'],15),fixed:idx(['실제고정비'],16),fixedNote:idx(['고정비 특이사항','고정비비고'],17),expVariable:idx(['예상변동비'],18),variable:idx(['실제변동비'],19),expRepay:idx(['예상상환비','예상 상환비'],21),repay:idx(['실제상환비','실제 상환비'],22),expectedOtherIncome:idx(['예상기타수입'],24),actualOtherIncome:idx(['실제기타수입'],25),otherIncomeNote:idx(['기타수입 특이사항'],26)};
   var rows=meetingEvalDailyValues.slice(1).map(function(r){var o={date:dateFlexible(r[col.date])};Object.keys(col).filter(function(k){return k!=='date'}).forEach(function(k){o[k]=k.endsWith('Note')?String(r[col[k]]||'').trim():num(r[col[k]])});return o}).filter(function(r){return r.date});
   var cutoff=new Date(now);cutoff.setDate(cutoff.getDate()-1);cutoff.setHours(0,0,0,0);
   var full=rows.filter(function(r){return r.date.getFullYear()===year&&r.date.getMonth()===month-1}),candidates=full.filter(function(r){return r.date<=cutoff});
-  var actual=candidates.filter(function(r){return ['revenue','settlement','ownNaver','ownNaverSettlement','ad','adCharge','order','fixed','variable'].some(function(k){return r[k]!=null})});
+  var actual=candidates.filter(function(r){return ['revenue','settlement','ownNaver','ownNaverSettlement','ad','adCharge','order','fixed','variable','actualOtherIncome'].some(function(k){return r[k]!=null})});
   var preparing=cutoff<new Date(year,month-1,1);
   var latest=actual.length?actual[actual.length-1].date:cutoff,monthRows=candidates.filter(function(r){return r.date<=latest});
   function sm(key,a){return sum(a,function(r){return r[key]||0})}function av(key,a){var z=a.filter(function(r){return r[key]!=null});return z.length?sm(key,z)/z.length:0}
@@ -1864,7 +1867,7 @@ function renderDailyCumulative(){
   }
   $('monthEval').innerHTML=[evalItem('자사+네이버 일평균 정산',current.ownSettlementActual,current.ownTarget,false,'goal'),evalItem('전체매출 일평균 정산',current.totalSettlementActual,current.totalTargetDaily,false,'goal'),evalItem('통합 일평균 광고충전',current.adChargeActual,current.adTargetDaily,true,'goal',targetAd),evalItem('실제 발주비 누적',current.orderActual,current.orderExpected,true,'expected',targetOrder),evalItem('실제 고정비 누적',current.fixedActual,current.fixedExpected,true,'expected',targetFixed),evalItem('실제 변동비 누적',current.variableActual,current.variableExpected,true,'expected',targetVariable)].join('');
   Array.from(root.querySelectorAll('.eval-item')).forEach(function(card,i){card.onclick=function(){openEvalDetail(i)}});
-  var revenue=sm('ownNaverSettlement',monthRows)+sm('actualMonthlySettlement',monthRows),otherRevenue=sm('actualOtherRevenue',monthRows),charge=sm('adCharge',monthRows),profit=revenue+otherRevenue-charge-current.orderActual-current.fixedActual-current.variableActual;
+  var revenue=sm('ownNaverSettlement',monthRows)+sm('actualMonthlySettlement',monthRows),otherRevenue=sm('actualOtherRevenue',monthRows),charge=sm('adCharge',monthRows),profit=revenue+otherRevenue+sm('actualOtherIncome',monthRows)-charge-current.orderActual-current.fixedActual-current.variableActual;
   var META_PAYMENT_CONFIG={date:'2026-10-15',amount:10937759,sourceMonthDays:31};
   var forecastData=getMonthEndProfitData({monthlyLatest:current,monthlyPlan:plan,dim:dim,monthRowsLatest:monthRows,fullMonthRows:full,latestDate:latest});
   var forecastRepay=sm('repay',monthRows)+sm('expRepay',full.filter(function(r){return r.date>latest}));
@@ -1896,14 +1899,14 @@ function renderDailyCumulative(){
   var datePrefix=year+'-'+pad2(month)+'-',defaultDate=datePrefix+pad2(latest.getMonth()===month-1?latest.getDate():1);
   if(!meetingEvalSelectedDate.startsWith(datePrefix)||+meetingEvalSelectedDate.slice(-2)>dim)meetingEvalSelectedDate=defaultDate;
   var selectedDateHtml='<div class="selected-date-profit"><div class="selected-profit-head"><label for="selectedProfitDate">조회 날짜</label><input id="selectedProfitDate" type="date" min="'+datePrefix+'01" max="'+datePrefix+pad2(dim)+'" value="'+meetingEvalSelectedDate+'" aria-label="현금 수지 조회 날짜"><button type="button" id="selectedProfitGo" class="selected-profit-go">추이</button></div><div class="selected-profit-result" id="selectedProfitResult" aria-live="polite"></div><div class="selected-profit-target" id="selectedProfitTarget"></div><small id="selectedProfitBasis"></small></div>';
-  $('profitSummary').innerHTML='<div class="profit-summary-card"><div class="profit-summary-head"><div><h3>목표 현금 수지</h3><small>매출데이터 · 2026년 연초 월 목표 기준</small></div><div class="profit-result '+(targetProfit>=0?'good':'bad')+'">'+fmtMoney(targetProfit)+'</div></div><div class="profit-formula-list">'+line('기초잔액',openingBalance,targetRevenue,true)+line('목표 총매출',targetRevenue,targetRevenue,true)+line('목표 총광고비',targetAd,targetRevenue)+line('목표 총발주비',targetOrder,targetRevenue)+line('목표 총고정비',targetFixed,targetRevenue)+line('목표 총변동비',targetVariable,targetRevenue)+(financeIncluded?line('목표 자본수입(차입금)',targetCapital,targetRevenue)+line('목표 상환비',targetRepay,targetRevenue):'')+'</div><div class="profit-target-note">연초 목표 현금 수지에는 B2B 기타매출이 반영되어 있지 않습니다.</div></div><div class="profit-summary-card" id="currentProfitCard"><div class="profit-summary-head"><div><h3>현시점 누적 현금 수지</h3><small>'+month+'/1~'+md(latest)+' 정산·충전·실제비용 누적 기준</small></div><div class="profit-result '+(profit>=0?'good':'bad')+'">'+fmtMoney(openingBalance+profit+(financeIncluded&&meetingEvalCapitalDate&&meetingEvalCapitalDate<=datePrefix+pad2(latest.getDate())?targetCapital:0)-(financeIncluded?sm('repay',monthRows):0))+'</div></div><div class="profit-formula-list">'+line('누적 자사+네이버·월정산',revenue,revenue,true)+line('누적 기타매출(B2B등)',otherRevenue,revenue)+line('누적 광고충전',charge,revenue)+line('실제 누적 발주비',current.orderActual,revenue)+line('실제 누적 고정비',current.fixedActual,revenue)+line('실제 누적 변동비',current.variableActual,revenue)+line('기초잔액',openingBalance,revenue,true)+'</div>'+selectedDateHtml+'</div><div class="profit-summary-card clickable" id="forecastProfitCard"><div class="profit-summary-head"><div><h3>'+month+'월 월말 현금 수지 예측</h3><small>월말 예상 매출 − 광고·발주·고정·변동비 · 클릭하여 상세보기</small></div><div class="profit-result '+(forecastCash>=0?'good':'bad')+'">'+signedMoney(forecastCash)+'</div></div><div class="profit-formula-list">'+line('기초잔액',openingBalance,forecastData.totalRevenue,true)+line('월말 예상 총매출',forecastData.totalRevenue,forecastData.totalRevenue,true)+line('월말 예상 광고비',forecastData.totalAd,forecastData.totalRevenue)+line('월말 예상 발주비',forecastData.totalOrder,forecastData.totalRevenue)+line('월말 예상 고정비',forecastData.totalFixed,forecastData.totalRevenue)+line('월말 예상 변동비',forecastData.totalVariable,forecastData.totalRevenue)+(financeIncluded?line('자본수입(차입금)',targetCapital,forecastData.totalRevenue)+line('예상 상환비',forecastRepay,forecastData.totalRevenue):'')+'</div></div>';
+  $('profitSummary').innerHTML='<div class="profit-summary-card"><div class="profit-summary-head"><div><h3>목표 현금 수지</h3><small>매출데이터 · 2026년 연초 월 목표 기준</small></div><div class="profit-result '+(targetProfit>=0?'good':'bad')+'">'+fmtMoney(targetProfit)+'</div></div><div class="profit-formula-list">'+line('기초잔액',openingBalance,targetRevenue,true)+line('목표 총매출',targetRevenue,targetRevenue,true)+line('목표 총광고비',targetAd,targetRevenue)+line('목표 총발주비',targetOrder,targetRevenue)+line('목표 총고정비',targetFixed,targetRevenue)+line('목표 총변동비',targetVariable,targetRevenue)+(financeIncluded?line('목표 자본수입(차입금)',targetCapital,targetRevenue)+line('목표 상환비',targetRepay,targetRevenue):'')+'</div><div class="profit-target-note">연초 목표 현금 수지에는 B2B 기타매출이 반영되어 있지 않습니다.</div></div><div class="profit-summary-card" id="currentProfitCard"><div class="profit-summary-head"><div><h3>현시점 누적 현금 수지</h3><small>'+month+'/1~'+md(latest)+' 정산·충전·실제비용 누적 기준</small></div><div class="profit-result '+(profit>=0?'good':'bad')+'">'+fmtMoney(openingBalance+profit+(financeIncluded&&meetingEvalCapitalDate&&meetingEvalCapitalDate<=datePrefix+pad2(latest.getDate())?targetCapital:0)-(financeIncluded?sm('repay',monthRows):0))+'</div></div><div class="profit-formula-list">'+line('누적 자사+네이버·월정산',revenue,revenue,true)+line('누적 기타매출(B2B등)',otherRevenue,revenue)+line('누적 기타수입',sm('actualOtherIncome',monthRows),revenue)+line('누적 광고충전',charge,revenue)+line('실제 누적 발주비',current.orderActual,revenue)+line('실제 누적 고정비',current.fixedActual,revenue)+line('실제 누적 변동비',current.variableActual,revenue)+line('기초잔액',openingBalance,revenue,true)+'</div>'+selectedDateHtml+'</div><div class="profit-summary-card clickable" id="forecastProfitCard"><div class="profit-summary-head"><div><h3>'+month+'월 월말 현금 수지 예측</h3><small>월말 예상 매출 − 광고·발주·고정·변동비 · 클릭하여 상세보기</small></div><div class="profit-result '+(forecastCash>=0?'good':'bad')+'">'+signedMoney(forecastCash)+'</div></div><div class="profit-formula-list">'+line('기초잔액',openingBalance,forecastData.totalRevenue,true)+line('월말 예상 총매출',forecastData.totalRevenue,forecastData.totalRevenue,true)+line('월말 예상 기타수입',forecastData.otherIncome,forecastData.totalRevenue)+line('월말 예상 광고비',forecastData.totalAd,forecastData.totalRevenue)+line('월말 예상 발주비',forecastData.totalOrder,forecastData.totalRevenue)+line('월말 예상 고정비',forecastData.totalFixed,forecastData.totalRevenue)+line('월말 예상 변동비',forecastData.totalVariable,forecastData.totalRevenue)+(financeIncluded?line('자본수입(차입금)',targetCapital,forecastData.totalRevenue)+line('예상 상환비',forecastRepay,forecastData.totalRevenue):'')+'</div></div>';
   var selectedProfitDetail=null;
   function renderSelectedProfit(){
     var input=$('selectedProfitDate'),chosen=dateFlexible(input.value),first=new Date(year,month-1,1),last=new Date(year,month,0);
     if(!chosen||chosen<first||chosen>last){input.value=meetingEvalSelectedDate;return}
     meetingEvalSelectedDate=input.value;
     var history=monthRows.filter(function(r){return r.date<=chosen}),isFuture=chosen>latest,value,basis,actualRevenue,actualOther,actualAd,actualOrder,actualFixed,actualVariable;
-    if(!isFuture){actualRevenue=sm('ownNaverSettlement',history)+sm('actualMonthlySettlement',history);actualOther=sm('actualOtherRevenue',history);actualAd=sm('adCharge',history);actualOrder=sm('order',history);actualFixed=sm('fixed',history);actualVariable=sm('variable',history);value=actualRevenue+actualOther-actualAd-actualOrder-actualFixed-actualVariable;basis='입력된 일별 실제 정산·기타매출·충전·비용 기준';}
+    if(!isFuture){actualRevenue=sm('ownNaverSettlement',history)+sm('actualMonthlySettlement',history);actualOther=sm('actualOtherRevenue',history);actualAd=sm('adCharge',history);actualOrder=sm('order',history);actualFixed=sm('fixed',history);actualVariable=sm('variable',history);value=actualRevenue+actualOther+(isFuture?sm('actualOtherIncome',monthRows)+sm('expectedOtherIncome',future):sm('actualOtherIncome',history))-actualAd-actualOrder-actualFixed-actualVariable;basis='입력된 일별 실제 정산·기타매출·충전·비용 기준';}
     else{
       var daysLeft=dim-latest.getDate(),daysSelected=chosen.getDate()-latest.getDate(),fraction=daysLeft?daysSelected/daysLeft:0;
       var future=full.filter(function(r){return r.date>latest&&r.date<=chosen});
@@ -1914,7 +1917,7 @@ function renderDailyCumulative(){
       actualAd=charge+(forecastData.totalAd-charge)*fraction;
       actualOrder=current.orderActual+sm('expOrder',future);actualFixed=current.fixedActual+sm('expFixed',future);actualVariable=current.variableActual+sm('expVariable',future);
       if(chosen.getDate()===dim){actualRevenue=forecastData.ownRevenue+forecastData.channelRevenue;actualOther=forecastData.otherSettlement;actualAd=forecastData.totalAd;actualOrder=forecastData.totalOrder;actualFixed=forecastData.totalFixed;actualVariable=forecastData.totalVariable}
-      value=actualRevenue+actualOther-actualAd-actualOrder-actualFixed-actualVariable;
+      value=actualRevenue+actualOther+(isFuture?sm('actualOtherIncome',monthRows)+sm('expectedOtherIncome',future):sm('actualOtherIncome',history))-actualAd-actualOrder-actualFixed-actualVariable;
       basis='입력된 실제 누적 + 선택일까지의 예상 정산·기타매출·광고비·비용';
     }
     var actualRepay=isFuture?sm('repay',monthRows)+sm('expRepay',future):sm('repay',history);var actualCapital=financeIncluded&&meetingEvalCapitalDate&&meetingEvalCapitalDate<=input.value?targetCapital:0;value+=openingBalance+(financeIncluded?actualCapital-actualRepay:0);
@@ -1929,9 +1932,9 @@ function renderDailyCumulative(){
     $('selectedProfitBasis').textContent=basis+' · 기초잔액 '+fmtWon(openingBalance)+(meetingEvalOpeningIncluded&&openingInfo.source?' ('+openingInfo.source+')':'')+' · 차입/상환 포함';
     if($('executiveTable')){
       var tableMoney=function(v,withSign){var text=Math.abs(v)>=1e8?(v/1e8).toFixed(2)+'억':Math.round(v/10000).toLocaleString('ko-KR');return (withSign&&v>0?'+':'')+text},cell=function(v,cost){return '<td class="'+(v>0?'favorable':v<0?'bad':'')+'">'+tableMoney(v,true)+'</td>'};
-      var reportRows=[['기초잔액',openingBalance,openingBalance,openingBalance,openingBalance],['자사+네이버·월정산',periodTargetRevenue,actualRevenue,targetRevenue,forecastData.totalRevenue-forecastData.otherSettlement],['기타 정산액(B2B등)',0,actualOther,0,forecastData.otherSettlement],['광고충전액',periodTargetAd,actualAd,targetAd,forecastData.totalAd],['발주비',periodTargetOrder,actualOrder,targetOrder,forecastData.totalOrder],['고정비',periodTargetFixed,actualFixed,targetFixed,forecastData.totalFixed],['변동비',periodTargetVariable,actualVariable,targetVariable,forecastData.totalVariable]];if(financeIncluded){reportRows.push(['자본수입(차입금)',periodCapital,actualCapital,targetCapital,targetCapital],['상환비',periodRepay,actualRepay,targetRepay,forecastRepay])}reportRows.push(['현금수지',periodTarget,value,targetProfit,forecastCash]);
-      var periodRows=reportRows.map(function(r){var cost=!['기초잔액','자사+네이버·월정산','기타 정산액(B2B등)','자본수입(차입금)','현금수지'].includes(r[0]);return '<tr'+(r[0]==='현금수지'?' class="profit-total"':'')+'><th>'+r[0]+'</th><td>'+tableMoney(r[1],false)+'</td><td class="'+(r[0]==='현금수지'?(r[2]<0?'bad':'favorable'):'')+'">'+tableMoney(r[2],false)+'</td>'+cell(r[2]-r[1],cost)+'</tr>'}).join('');
-      var monthRowsHtml=reportRows.map(function(r){var cost=!['기초잔액','자사+네이버·월정산','기타 정산액(B2B등)','자본수입(차입금)','현금수지'].includes(r[0]);return '<tr'+(r[0]==='현금수지'?' class="profit-total"':'')+'><th>'+r[0]+'</th><td>'+tableMoney(r[3],false)+'</td><td class="'+(r[0]==='현금수지'?(r[4]<0?'bad':'favorable'):'')+'">'+tableMoney(r[4],false)+'</td>'+cell(r[4]-r[3],cost)+'</tr>'}).join('');
+      var reportRows=[['기초잔액',openingBalance,openingBalance,openingBalance,openingBalance],['자사+네이버·월정산',periodTargetRevenue,actualRevenue,targetRevenue,forecastData.totalRevenue-forecastData.otherSettlement],['기타 정산액(B2B등)',0,actualOther,0,forecastData.otherSettlement],['기타수입',0,isFuture?sm('actualOtherIncome',monthRows)+sm('expectedOtherIncome',future):sm('actualOtherIncome',history),0,forecastData.otherIncome],['광고충전액',periodTargetAd,actualAd,targetAd,forecastData.totalAd],['발주비',periodTargetOrder,actualOrder,targetOrder,forecastData.totalOrder],['고정비',periodTargetFixed,actualFixed,targetFixed,forecastData.totalFixed],['변동비',periodTargetVariable,actualVariable,targetVariable,forecastData.totalVariable]];if(financeIncluded){reportRows.push(['자본수입(차입금)',periodCapital,actualCapital,targetCapital,targetCapital],['상환비',periodRepay,actualRepay,targetRepay,forecastRepay])}reportRows.push(['현금수지',periodTarget,value,targetProfit,forecastCash]);
+      var periodRows=reportRows.map(function(r){var cost=!['기초잔액','자사+네이버·월정산','기타 정산액(B2B등)','기타수입','자본수입(차입금)','현금수지'].includes(r[0]);return '<tr'+(r[0]==='현금수지'?' class="profit-total"':'')+'><th>'+r[0]+'</th><td>'+tableMoney(r[1],false)+'</td><td class="'+(r[0]==='현금수지'?(r[2]<0?'bad':'favorable'):'')+'">'+tableMoney(r[2],false)+'</td>'+cell(r[2]-r[1],cost)+'</tr>'}).join('');
+      var monthRowsHtml=reportRows.map(function(r){var cost=!['기초잔액','자사+네이버·월정산','기타 정산액(B2B등)','기타수입','자본수입(차입금)','현금수지'].includes(r[0]);return '<tr'+(r[0]==='현금수지'?' class="profit-total"':'')+'><th>'+r[0]+'</th><td>'+tableMoney(r[3],false)+'</td><td class="'+(r[0]==='현금수지'?(r[4]<0?'bad':'favorable'):'')+'">'+tableMoney(r[4],false)+'</td>'+cell(r[4]-r[3],cost)+'</tr>'}).join('');
       $('executiveTable').innerHTML='<div class="executive-tables"><section class="executive-table-panel"><h4>'+md(chosen)+'까지 · '+day+'일 <small>'+(isFuture?'예측 누적':'실제 누적')+'</small></h4><div class="executive-table-scroll"><table><thead><tr><th>항목</th><th>기간 목표</th><th>'+(isFuture?'예측':'실적')+'</th><th>차이</th></tr></thead><tbody>'+periodRows+'</tbody></table></div></section><section class="executive-table-panel"><h4>월말('+monthEndDay+') · '+dim+'일 <small>월말 예측</small></h4><div class="executive-table-scroll"><table><thead><tr><th>항목</th><th>월 목표</th><th>예측</th><th>차이</th></tr></thead><tbody>'+monthRowsHtml+'</tbody></table></div></section></div><p>기간 목표 = 매출데이터의 2026년 연초 월 목표를 선택일까지 일수로 배분한 값입니다. 차입금은 매출데이터 M열의 입금일부터 반영합니다. 목표 현금 수지에는 B2B 기타 매출이 포함되지 않습니다.</p>';
     }
   }
@@ -1975,7 +1978,7 @@ function renderDailyCumulative(){
   function metaSplitChargeTotal(a){if(!a.length)return 0;return a.reduce(function(t,r){var charge=Number(r.adCharge)||0;if(iso(r.date)===META_PAYMENT_CONFIG.date)charge=Math.max(0,charge-META_PAYMENT_CONFIG.amount);return t+charge+(iso(r.date).slice(0,7)===META_PAYMENT_CONFIG.date.slice(0,7)?META_PAYMENT_CONFIG.amount/META_PAYMENT_CONFIG.sourceMonthDays:0)},0)}
   function metaSplitChargeAverage(a){return a.length?metaSplitChargeTotal(a)/a.length:0}
   function evalPeriodRows(pr){return pr.monthRowsLatest||[]}
-  function renderProfitSummary(){var card=$('currentProfitCard');if(!card)return;var ad=charge,value=openingBalance+revenue+otherRevenue-ad-current.orderActual-current.fixedActual-current.variableActual+(financeIncluded&&meetingEvalCapitalDate&&meetingEvalCapitalDate<=datePrefix+pad2(latest.getDate())?targetCapital:0)-(financeIncluded?sm('repay',monthRows):0);card.querySelector('.profit-result').innerHTML=bigMoney(value,true);card.querySelector('.profit-result').className='profit-result '+(value>=0?'good':'bad');card.querySelector('small').textContent=month+'/1~'+md(latest)+' 정산·충전·실제비용 누적 기준';card.querySelectorAll('.profit-formula-row')[2].querySelector('b').innerHTML=fmtMoney(ad)+'<i class="share">매출 대비 '+share(ad,revenue)+'</i>'}
+  function renderProfitSummary(){var card=$('currentProfitCard');if(!card)return;var ad=charge,value=openingBalance+revenue+otherRevenue+sm('actualOtherIncome',monthRows)-ad-current.orderActual-current.fixedActual-current.variableActual+(financeIncluded&&meetingEvalCapitalDate&&meetingEvalCapitalDate<=datePrefix+pad2(latest.getDate())?targetCapital:0)-(financeIncluded?sm('repay',monthRows):0);card.querySelector('.profit-result').innerHTML=bigMoney(value,true);card.querySelector('.profit-result').className='profit-result '+(value>=0?'good':'bad');card.querySelector('small').textContent=month+'/1~'+md(latest)+' 정산·충전·실제비용 누적 기준';Array.from(card.querySelectorAll('.profit-formula-row')).find(function(row){return row.querySelector('span').textContent==='누적 광고충전'}).querySelector('b').innerHTML=fmtMoney(ad)+'<i class="share">매출 대비 '+share(ad,revenue)+'</i>'}
   function openDetailModal(title,sub,body){syncDashboardModalArea();var modal=$('meetingDetailModal');$('meetingDetailTitle').textContent=title;$('meetingDetailSub').textContent=sub||'';$('meetingDetailBody').innerHTML=body||'';modal.classList.remove('hidden')}
   function closeMeetingDetail(){ $('meetingDetailModal').classList.add('hidden') }
   $('meetingDetailClose').onclick=closeMeetingDetail;
@@ -2050,8 +2053,8 @@ function getMonthEndProfitData(pr){
       actualOtherSettlement=sum(pr.fullMonthRows||[],row=>row.date<=pr.latestDate?(row.actualOtherRevenue||0):0),expectedOtherSettlement=sum(pr.fullMonthRows||[],row=>row.date>pr.latestDate?(row.expectedOtherRevenue||0):0),
       ownDailySettlement=currentRows.some(row=>row.ownNaverSettlement!=null)?(actual.ownSettlementActual||0):(plan.ownTarget||0),ownRevenue=ownDailySettlement*dim,actualMonthlySettlement=sum(pr.fullMonthRows||[],row=>row.date<=pr.latestDate?(row.actualMonthlySettlement||0):0),expectedMonthlySettlement=sum(futureRows,row=>row.expectedMonthlySettlement||0),channelRevenue=actualMonthlySettlement+expectedMonthlySettlement,otherSettlement=actualOtherSettlement+expectedOtherSettlement,totalRevenue=ownRevenue+channelRevenue+otherSettlement,
       nonMetaCharges=currentRows.map(row=>isMetaMonth&&iso(row.date)===META_PAYMENT_CONFIG.date?Math.max(0,(Number(row.adCharge)||0)-META_PAYMENT_CONFIG.amount):(Number(row.adCharge)||0)),nonMetaDaily=nonMetaCharges.length?avg(nonMetaCharges):0,metaCharge=isMetaMonth?META_PAYMENT_CONFIG.amount:0,nonMetaForecast=nonMetaCharges.length?nonMetaDaily*dim:plan.adTargetDaily*dim,totalAd=metaCharge+nonMetaForecast,
-      actualOrder=actual.orderActual||0,futureOrder=sum(futureRows,row=>row.expOrder||0),totalOrder=actualOrder+futureOrder,actualFixed=actual.fixedActual||0,futureFixed=sum(futureRows,row=>row.expFixed||0),totalFixed=actualFixed+futureFixed,actualVariable=actual.variableActual||0,futureVariable=sum(futureRows,row=>row.expVariable||0),totalVariable=actualVariable+futureVariable,monthEndProfit=totalRevenue-totalAd-totalOrder-totalFixed-totalVariable;
-  return {dim,ownDailySettlement,ownRevenue,channelRevenue,actualMonthlySettlement,expectedMonthlySettlement,actualOtherSettlement,expectedOtherSettlement,otherSettlement,totalRevenue,nonMetaCharges,nonMetaDaily,metaCharge,nonMetaForecast,totalAd,actualOrder,futureOrder,totalOrder,actualFixed,futureFixed,totalFixed,actualVariable,futureVariable,totalVariable,monthEndProfit};
+      actualOrder=actual.orderActual||0,futureOrder=sum(futureRows,row=>row.expOrder||0),totalOrder=actualOrder+futureOrder,actualFixed=actual.fixedActual||0,futureFixed=sum(futureRows,row=>row.expFixed||0),totalFixed=actualFixed+futureFixed,actualVariable=actual.variableActual||0,futureVariable=sum(futureRows,row=>row.expVariable||0),totalVariable=actualVariable+futureVariable,actualOtherIncome=sum(currentRows,row=>row.actualOtherIncome||0),expectedOtherIncome=sum(futureRows,row=>row.expectedOtherIncome||0),otherIncome=actualOtherIncome+expectedOtherIncome,monthEndProfit=totalRevenue+otherIncome-totalAd-totalOrder-totalFixed-totalVariable;
+  return {actualOtherIncome,expectedOtherIncome,otherIncome,dim,ownDailySettlement,ownRevenue,channelRevenue,actualMonthlySettlement,expectedMonthlySettlement,actualOtherSettlement,expectedOtherSettlement,otherSettlement,totalRevenue,nonMetaCharges,nonMetaDaily,metaCharge,nonMetaForecast,totalAd,actualOrder,futureOrder,totalOrder,actualFixed,futureFixed,totalFixed,actualVariable,futureVariable,totalVariable,monthEndProfit};
 }
 function openCashTrend(){
   var selected=dateFlexible($('selectedProfitDate').value);
@@ -2066,7 +2069,7 @@ function openCashTrend(){
     return {day:i+1,date:date,key:key,r:r,actual:complete};
   });
   var recorded=days.filter(function(d){return d.actual}),projected=days.filter(function(d){return !d.actual});
-  var actualRevenue=sum(recorded,function(d){var r=d.r;return (r.ownNaverSettlement||0)+(r.actualMonthlySettlement||0)+(r.actualOtherRevenue||0)});
+  var actualRevenue=sum(recorded,function(d){var r=d.r;return (r.ownNaverSettlement||0)+(r.actualMonthlySettlement||0)+(r.actualOtherRevenue||0)+(r.actualOtherIncome||0)});
   var actualAd=sum(recorded,function(d){return d.r.adCharge||0});
   var actualOrder=sum(recorded,function(d){return d.r.order||0});
   var actualFixed=sum(recorded,function(d){return d.r.fixed||0});
@@ -2074,14 +2077,14 @@ function openCashTrend(){
   var actualRepay=sum(recorded,function(d){return d.r.repay||0});
   var actualCapital=financeIncluded&&recorded.some(function(d){return d.key===meetingEvalCapitalDate})?targetCapital:0;
   var isLater=function(d){return d.date>lastRecorded},future=projected.filter(isLater);
-  var futureIncome=sum(future,function(d){return (d.r&&d.r.expectedMonthlySettlement||0)+(d.r&&d.r.expectedOtherRevenue||0)});
+  var futureIncome=sum(future,function(d){return (d.r&&d.r.expectedMonthlySettlement||0)+(d.r&&d.r.expectedOtherRevenue||0)+(d.r&&d.r.expectedOtherIncome||0)});
   var futureMeta=sum(future,function(d){return d.key===META_PAYMENT_CONFIG.date?META_PAYMENT_CONFIG.amount:0});
   var futureOrder=sum(future,function(d){return d.r&&d.r.expOrder||0});
   var futureFixed=sum(future,function(d){return d.r&&d.r.expFixed||0});
   var futureVariable=sum(future,function(d){return d.r&&d.r.expVariable||0});
   var futureRepay=sum(future,function(d){return d.r&&d.r.expRepay||0});
   var missingCount=projected.length-future.length,count=projected.length;
-  var projectedOwn=count?(forecastData.totalRevenue-actualRevenue-futureIncome)/count:0;
+  var projectedOwn=count?(forecastData.totalRevenue+forecastData.otherIncome-actualRevenue-futureIncome)/count:0;
   var projectedAd=count?(forecastData.totalAd-actualAd-futureMeta)/count:0;
   var missingOrder=missingCount?(forecastData.totalOrder-actualOrder-futureOrder)/missingCount:0;
   var missingFixed=missingCount?(forecastData.totalFixed-actualFixed-futureFixed)/missingCount:0;
@@ -2093,11 +2096,11 @@ function openCashTrend(){
   days.forEach(function(d){
     var r=d.r,actualDay=d.actual,later=isLater(d),income,expense;
     if(actualDay){
-      income=(r.ownNaverSettlement||0)+(r.actualMonthlySettlement||0)+(r.actualOtherRevenue||0);
+      income=(r.ownNaverSettlement||0)+(r.actualMonthlySettlement||0)+(r.actualOtherRevenue||0)+(r.actualOtherIncome||0);
       expense=(r.adCharge||0)+(r.order||0)+(r.fixed||0)+(r.variable||0)+(financeIncluded?(r.repay||0):0);
       if(financeIncluded&&d.key===meetingEvalCapitalDate)income+=targetCapital;
     }else{
-      income=projectedOwn+(later&&r?(r.expectedMonthlySettlement||0)+(r.expectedOtherRevenue||0):0);
+      income=projectedOwn+(later&&r?(r.expectedMonthlySettlement||0)+(r.expectedOtherRevenue||0)+(r.expectedOtherIncome||0):0);
       expense=projectedAd+(later&&d.key===META_PAYMENT_CONFIG.date?META_PAYMENT_CONFIG.amount:0);
       expense+=later&&r?(r.expOrder||0)+(r.expFixed||0)+(r.expVariable||0):missingOrder+missingFixed+missingVariable;
       if(financeIncluded){
@@ -2119,18 +2122,20 @@ function openCashTrend(){
   var last=trace[dim-1],body='<div class="cash-trend-summary"><div><small>월말 누적 현금수지</small><strong class="'+cls(last.balance)+'">'+signed(last.balance)+'</strong></div><div><small>가장 낮은 누적 현금수지</small><strong class="'+cls(low&&low.balance)+'">'+(low?month+'/'+low.day+' · '+signed(low.balance):'—')+'</strong></div><div><small>주의 구간 · 누적 적자</small><strong class="'+(dangerRanges.length?'bad':'')+'">'+risk+'</strong></div></div>'+
     '<p class="cash-trend-help">최근 입력일 '+md(lastRecorded)+'까지의 실제 입력값과 이후 예상값을 표시합니다. 조회 날짜는 행 강조에 사용합니다.'+(missingCount?' 입력이 빠진 '+missingCount+'일은 예상값으로 표시합니다.':'')+'</p>'+
     '<div class="cash-trend-scroll"><table class="cash-trend-table"><thead><tr><th>날짜</th><th>구분</th><th>수입</th><th>지출</th><th>일별 현금수지</th><th>누적 현금수지</th></tr></thead><tbody>'+rowsHtml+'</tbody></table></div>'+
-    '<p class="cash-trend-help">남은 날짜의 정산·광고충전은 우측 월말 현금 수지 예측과 같은 월간 총액을 날짜별로 배분합니다. 예상 월정산·기타매출·발주·고정·변동·상환비는 입력된 날짜에 반영합니다. 차입/상환은 항상 포함하며, 기초잔액은 상단 설정을 따릅니다.</p>';
+    '<p class="cash-trend-help">남은 날짜의 정산·광고충전은 우측 월말 현금 수지 예측과 같은 월간 총액을 날짜별로 배분합니다. 예상 월정산·기타매출·기타수입·발주·고정·변동·상환비는 입력된 날짜에 반영합니다. 차입/상환은 항상 포함하며, 기초잔액은 상단 설정을 따릅니다.</p>';
   openDetailModal(month+'월 현금수지 추이',(projected.length?month+'/'+projected[0].day+'부터 예측':'월 전체 실제')+' · 마지막 실제 기준일 '+md(lastRecorded),body);
 }
 function openCurrentProfitDetail(){
   var d=selectedProfitDetail;if(!d)return;
   var rows=monthRows.filter(function(r){return r.date<=d.date}),daily=sm('ownNaverSettlement',rows),monthly=sm('actualMonthlySettlement',rows),other=sm('actualOtherRevenue',rows);
   var line=function(label,value){return '<div class="profit-formula-row"><span>'+label+'</span><b>'+fmtWon(value)+'</b></div>'},total=function(label,value){return '<div class="profit-formula-row total"><span>'+label+'</span><b>'+fmtWon(value)+'</b></div>'};
-  var income= d.revenue+d.other+(financeIncluded?d.capital:0),expense=d.ad+d.order+d.fixed+d.variable+(financeIncluded?d.repay:0);
+  var selectedIncome=sm('actualOtherIncome',rows)+(d.isFuture?sm('expectedOtherIncome',full.filter(function(r){return r.date>latest&&r.date<=d.date})):0);
+  var income= d.revenue+d.other+selectedIncome+(financeIncluded?d.capital:0),expense=d.ad+d.order+d.fixed+d.variable+(financeIncluded?d.repay:0);
   var isFuture=d.isFuture,forecastDaily=d.revenue-daily-d.actualMonthly-d.expectedMonthly,forecastOther=d.other-other;
   var incomeRows=line('자사+네이버 정산 · 실제 누적',daily)+(isFuture?line('자사+네이버 정산 · 선택일까지 예측',forecastDaily):'')+total('자사+네이버 정산 합계',daily+(isFuture?forecastDaily:0))+
     line('실제 월정산',d.actualMonthly)+(isFuture?line('예상 월정산 · 선택일까지',d.expectedMonthly):'')+total('월정산 합계',d.actualMonthly+d.expectedMonthly)+
-    line('B2B 실제 기타매출',other)+(isFuture?line('B2B 예상 기타매출 · 선택일까지',forecastOther):'')+total('B2B 기타정산',d.other)+(financeIncluded?line('자본수입(차입금)',d.capital):'')+total('누적 수입 합계',income);
+    line('B2B 실제 기타매출',other)+(isFuture?line('B2B 예상 기타매출 · 선택일까지',forecastOther):'')+total('B2B 기타정산',d.other)+(financeIncluded?line('자본수입(차입금)',d.capital):'')+line('기타수입 · 실제 + 선택일까지 예상',selectedIncome)+total('누적 수입 합계',income);
+  var incomeNotes=full.filter(function(r){return r.date<=d.date&&r.otherIncomeNote}).map(function(r){return '<div class="profit-formula-row"><span>'+md(r.date)+' 기타수입 특이사항</span><b>'+escapeHtml(r.otherIncomeNote)+'</b></div>'}).join('');incomeRows+=incomeNotes;
   var expenseRows=line('광고충전액',d.ad)+line('발주비',d.order)+line('고정비',d.fixed)+line('변동비',d.variable)+(financeIncluded?line('상환비',d.repay):'')+total('누적 지출 합계',expense);
   var title=md(d.date)+'까지 '+(isFuture?'예상 누적':'실제 누적')+' 현금 수지';
   var body='<div class="detail-stats">'+statCard('기초잔액',fmtWon(openingBalance),openingInfo.source)+statCard('누적 현금 수지',fmtWon(d.value),d.basis)+statCard('누적 수입',fmtWon(income),'정산·기타매출'+(financeIncluded?'·차입금':''))+statCard('누적 지출',fmtWon(expense),'광고·발주·고정·변동'+(financeIncluded?'·상환':''))+'</div><div class="profit-summary"><div class="profit-summary-card"><div class="profit-summary-head"><div><h3>누적 수입</h3><small>월초~'+md(d.date)+'</small></div><div class="profit-result">'+fmtMoney(income)+'</div></div><div class="profit-formula-list">'+incomeRows+'</div></div><div class="profit-summary-card"><div class="profit-summary-head"><div><h3>누적 지출</h3><small>월초~'+md(d.date)+'</small></div><div class="profit-result">'+fmtMoney(expense)+'</div></div><div class="profit-formula-list">'+expenseRows+'</div></div></div>';
@@ -2138,10 +2143,10 @@ function openCurrentProfitDetail(){
 }
 function openMonthEndProfitDetail(){
   let pr=DATA.profit;if(!pr)return;
-  let {dim,ownDailySettlement,ownRevenue,channelRevenue,actualMonthlySettlement,expectedMonthlySettlement,actualOtherSettlement,expectedOtherSettlement,otherSettlement,totalRevenue,nonMetaCharges,nonMetaDaily,metaCharge,nonMetaForecast,totalAd,actualOrder,futureOrder,totalOrder,actualFixed,futureFixed,totalFixed,actualVariable,futureVariable,totalVariable,monthEndProfit}=getMonthEndProfitData(pr),
+  let {actualOtherIncome,expectedOtherIncome,otherIncome,dim,ownDailySettlement,ownRevenue,channelRevenue,actualMonthlySettlement,expectedMonthlySettlement,actualOtherSettlement,expectedOtherSettlement,otherSettlement,totalRevenue,nonMetaCharges,nonMetaDaily,metaCharge,nonMetaForecast,totalAd,actualOrder,futureOrder,totalOrder,actualFixed,futureFixed,totalFixed,actualVariable,futureVariable,totalVariable,monthEndProfit}=getMonthEndProfitData(pr),
       detailRow=(label,value,note='')=>`<div class="profit-formula-row"><span>${label}${note?` <small>· ${note}</small>`:''}</span><b>${fmtWon(value)}</b></div>`,totalRow=(label,value)=>`<div class="profit-formula-row total"><span>${label}</span><b>${fmtWon(value)}</b></div>`;
   monthEndProfit=forecastCash;
-  let futureLabel=`${pr.latestDate.getDate()+1}일~말일`,body=`<div class="detail-stats">${statCard('기초잔액',fmtWon(openingBalance),openingInfo.source)}${statCard('월말 예상 현금 수지',fmtWon(monthEndProfit),month+'월 전체 예상')}${statCard('월말 예상 총수입',fmtWon(totalRevenue+(financeIncluded?targetCapital:0)),'정산·기타매출'+(financeIncluded?'·차입금':''))}${statCard('월말 예상 총지출',fmtWon(totalAd+totalOrder+totalFixed+totalVariable+(financeIncluded?forecastRepay:0)),'광고·발주·고정·변동'+(financeIncluded?'·상환':''))}</div><div class="profit-summary"><div class="profit-summary-card"><div class="profit-summary-head"><div><h3>월말 예상 수입</h3><small>자사+네이버 일평균 정산 × ${dim}일 + 일별 월정산</small></div><div class="profit-result">${fmtMoney(totalRevenue+(financeIncluded?targetCapital:0))}</div></div><div class="profit-formula-list">${detailRow(`자사+네이버 일평균 정산 × ${dim}일`,ownRevenue,fmtWon(ownDailySettlement))}${totalRow('자사+네이버 정산 합계',ownRevenue)}${detailRow('실제 월정산',actualMonthlySettlement,`월초~${md(pr.latestDate)} · 일별 데이터 G열`)}${detailRow('예상 월정산',expectedMonthlySettlement,`${futureLabel} · 일별 데이터 F열`)}${totalRow('월정산 합계',channelRevenue)}${detailRow('B2B 실제 기타매출',actualOtherSettlement,`${RR.end.getMonth()+1}/1~${md(cutoff)} · 일별 데이터 J열`)}${detailRow('B2B 예상 기타매출',expectedOtherSettlement,`${md(new Date(cutoff.getFullYear(),cutoff.getMonth(),cutoff.getDate()+1))}~말일 · 일별 데이터 I열`)}${totalRow('B2B 기타정산',otherSettlement)}${totalRow('월말 예상 총매출',totalRevenue)}${financeIncluded?detailRow('자본수입(차입금) · 매출데이터 D열',targetCapital):''}</div></div><div class="profit-summary-card"><div class="profit-summary-head"><div><h3>월말 예상 지출</h3><small>현재 실제 누적 + 남은 기간 예상비용</small></div><div class="profit-result">${fmtMoney(totalAd+totalOrder+totalFixed+totalVariable+(financeIncluded?forecastRepay:0))}</div></div><div class="profit-formula-list">${detailRow('메타 확정 광고비',metaCharge)}${detailRow(`메타 결제액 제외 광고충전 평균 × ${dim}일`,nonMetaForecast,`${nonMetaCharges.length}일 평균 ${fmtWon(nonMetaDaily)} · 다른 0원 포함`)}${totalRow('월말 예상 광고비',totalAd)}${detailRow('실제 누적 발주비',actualOrder)}${detailRow(`${futureLabel} 예상발주비`,futureOrder)}${totalRow('월말 예상 발주비',totalOrder)}${detailRow('실제 누적 고정비',actualFixed)}${detailRow(`${futureLabel} 예상고정비`,futureFixed)}${totalRow('월말 예상 고정비',totalFixed)}${detailRow('실제 누적 변동비',actualVariable)}${detailRow(`${futureLabel} 예상변동비`,futureVariable)}${totalRow('월말 예상 변동비',totalVariable)}${financeIncluded?detailRow('상환비 · 일별데이터 V/W열',forecastRepay):''}</div></div></div>`;
+  let futureLabel=`${pr.latestDate.getDate()+1}일~말일`,body=`<div class="detail-stats">${statCard('기초잔액',fmtWon(openingBalance),openingInfo.source)}${statCard('월말 예상 현금 수지',fmtWon(monthEndProfit),month+'월 전체 예상')}${statCard('월말 예상 총수입',fmtWon(totalRevenue+otherIncome+(financeIncluded?targetCapital:0)),'정산·기타매출'+(financeIncluded?'·차입금':''))}${statCard('월말 예상 총지출',fmtWon(totalAd+totalOrder+totalFixed+totalVariable+(financeIncluded?forecastRepay:0)),'광고·발주·고정·변동'+(financeIncluded?'·상환':''))}</div><div class="profit-summary"><div class="profit-summary-card"><div class="profit-summary-head"><div><h3>월말 예상 수입</h3><small>자사+네이버 일평균 정산 × ${dim}일 + 일별 월정산</small></div><div class="profit-result">${fmtMoney(totalRevenue+otherIncome+(financeIncluded?targetCapital:0))}</div></div><div class="profit-formula-list">${detailRow(`자사+네이버 일평균 정산 × ${dim}일`,ownRevenue,fmtWon(ownDailySettlement))}${totalRow('자사+네이버 정산 합계',ownRevenue)}${detailRow('실제 월정산',actualMonthlySettlement,`월초~${md(pr.latestDate)} · 일별 데이터 G열`)}${detailRow('예상 월정산',expectedMonthlySettlement,`${futureLabel} · 일별 데이터 F열`)}${totalRow('월정산 합계',channelRevenue)}${detailRow('B2B 실제 기타매출',actualOtherSettlement,`${RR.end.getMonth()+1}/1~${md(cutoff)} · 일별 데이터 J열`)}${detailRow('B2B 예상 기타매출',expectedOtherSettlement,`${md(new Date(cutoff.getFullYear(),cutoff.getMonth(),cutoff.getDate()+1))}~말일 · 일별 데이터 I열`)}${totalRow('B2B 기타정산',otherSettlement)}${totalRow('월말 예상 총매출',totalRevenue)}${detailRow('실제 기타수입 · Z열',actualOtherIncome)}${detailRow('예상 기타수입 · Y열',expectedOtherIncome)}${totalRow('기타수입 합계',otherIncome)}${(pr.fullMonthRows||[]).filter(r=>r.otherIncomeNote).map(r=>detailRow('기타수입 특이사항 · '+md(r.date),escapeHtml(r.otherIncomeNote))).join('')}${financeIncluded?detailRow('자본수입(차입금) · 매출데이터 D열',targetCapital):''}</div></div><div class="profit-summary-card"><div class="profit-summary-head"><div><h3>월말 예상 지출</h3><small>현재 실제 누적 + 남은 기간 예상비용</small></div><div class="profit-result">${fmtMoney(totalAd+totalOrder+totalFixed+totalVariable+(financeIncluded?forecastRepay:0))}</div></div><div class="profit-formula-list">${detailRow('메타 확정 광고비',metaCharge)}${detailRow(`메타 결제액 제외 광고충전 평균 × ${dim}일`,nonMetaForecast,`${nonMetaCharges.length}일 평균 ${fmtWon(nonMetaDaily)} · 다른 0원 포함`)}${totalRow('월말 예상 광고비',totalAd)}${detailRow('실제 누적 발주비',actualOrder)}${detailRow(`${futureLabel} 예상발주비`,futureOrder)}${totalRow('월말 예상 발주비',totalOrder)}${detailRow('실제 누적 고정비',actualFixed)}${detailRow(`${futureLabel} 예상고정비`,futureFixed)}${totalRow('월말 예상 고정비',totalFixed)}${detailRow('실제 누적 변동비',actualVariable)}${detailRow(`${futureLabel} 예상변동비`,futureVariable)}${totalRow('월말 예상 변동비',totalVariable)}${financeIncluded?detailRow('상환비 · 일별데이터 V/W열',forecastRepay):''}</div></div></div>`;
   openDetailModal(month+'월 월말 현금 수지 예측',`현재 입력 데이터 ${RR.end.getMonth()+1}/1~${md(pr.latestDate)} · 월말 예상 기준`,body)
 }
 }
@@ -2796,6 +2801,9 @@ function parseWeeklyCSV(text){
       expectedRepay:pnOrNull(c[21]),
       actualRepay:pnOrNull(c[22]),
       repayNote:c[23]||'',
+      expectedOtherIncome:pnOrNull(c[24]),
+      actualOtherIncome:pnOrNull(c[25]),
+      otherIncomeNote:c[26]||'',
     };
   }).filter(function(r){return r.date});
   weeklyRowsMap={};
@@ -2847,6 +2855,7 @@ function getAggregatedWeekRow(range){
     ownNaverRevenue:avg('ownNaverRevenue'),ownNaverSettlement:avg('ownNaverSettlement'),
     expectedMonthlySettlement:sum('expectedMonthlySettlement'),actualMonthlySettlement:sum('actualMonthlySettlement'),monthlySettlementNote:notes('monthlySettlementNote'),
     expectedOtherRevenue:sum('expectedOtherRevenue'),actualOtherRevenue:sum('actualOtherRevenue'),
+    expectedOtherIncome:sum('expectedOtherIncome'),actualOtherIncome:sum('actualOtherIncome'),otherIncomeNote:notes('otherIncomeNote'),
     combinedAd:avg('combinedAd'),combinedAdCharge:avg('combinedAdCharge'),combinedAdChargeSum:adChargeSum===null?0:adChargeSum,
     expectedOrder:sum('expectedOrder'),actualOrder:sum('actualOrder'),orderNote:notes('orderNote'),
     expectedFixed:sum('expectedFixed'),actualFixed:sum('actualFixed'),fixedNote:notes('fixedNote'),
@@ -4197,7 +4206,7 @@ function renderMonthlyProfitProjection(rows,curAs,monthWeeks,monthLabel){
   function valOrZero(v){return(v!==null&&v!==undefined&&!isNaN(v))?Number(v):0;}
   function hasActualSignal(day){
     if(!day)return false;
-    var keys=['combinedRevenue','combinedSettlement','actualOtherRevenue','combinedAd','combinedAdCharge','actualOrder','actualFixed','actualVariable','actualRepay'];
+    var keys=['combinedRevenue','combinedSettlement','actualOtherRevenue','actualOtherIncome','combinedAd','combinedAdCharge','actualOrder','actualFixed','actualVariable','actualRepay'];
     for(var i=0;i<keys.length;i++)if(day[keys[i]]!==null&&day[keys[i]]!==undefined&&!isNaN(day[keys[i]]))return true;
     return false;
   }
@@ -4294,6 +4303,8 @@ function renderMonthlyProfitProjection(rows,curAs,monthWeeks,monthLabel){
   var chargedDailyAverage=cumDayCount?chargeAdSum/cumDayCount:0;
   var futureAdForecast=chargedDailyAverage*remainingCalendarDays;
 
+  var incomeActual=0,incomeExpected=0,incomeFuture=0,incomeMonthExpected=0;
+  weeklyRows.forEach(function(r){var dt=new Date(r.date+'T00:00:00');if(!dt||dt<monthStart||dt>monthEnd)return;incomeMonthExpected+=Number(r.expectedOtherIncome)||0;if(dt<=dataCutoff){incomeActual+=Number(r.actualOtherIncome)||0;incomeExpected+=Number(r.expectedOtherIncome)||0}else incomeFuture+=Number(r.expectedOtherIncome)||0});
   var assessments,plannedProfit,projectedProfit;
   if(projectionMode==='settlement'){
     // 모든 항목을 동일한 1일~기준일 누적 범위로 통일한다.
@@ -4338,9 +4349,11 @@ function renderMonthlyProfitProjection(rows,curAs,monthWeeks,monthLabel){
     ];
   }
 
+  projectedProfit+=incomeActual+(projectionMode==='settlement'?0:incomeFuture);
   var diff=projectedProfit-plannedProfit,good=diff>=0;
   var profitAmountPositive=projectedProfit>=0;
   var color=profitAmountPositive?'var(--green)':'var(--red)';
+  if(projectionMode!=='settlementForecast')assessments.push({name:'기타수입',forecast:incomeActual+(projectionMode==='settlement'?0:incomeFuture),expected:projectionMode==='settlement'?incomeExpected:incomeMonthExpected,isRevenue:true});
   function assessmentBarHtml(a){
     var expected=Number(a.expected)||0,forecast=Number(a.forecast)||0,delta=forecast-expected;
     var pct=expected?Math.abs(delta/expected*100):0,itemGood=a.isRevenue?delta>=-0.000001:delta<=0.000001;
@@ -4419,7 +4432,7 @@ function renderMonthlyProfitProjection(rows,curAs,monthWeeks,monthLabel){
     :projectionMode==='settlementForecast'?'확정 누적 + 남은 '+remainingCalendarDays+'일 예측 · 자사몰+네이버 예상 일평균 '+fmtWeeklyMoney(ownDailyForecast,false)+' × 남은 '+futureOwnSettlementDays+'일 · '+monthlyForecastStatusSheetName+' A2:R9 최신 데이터 연동':monthLabel+' 달력 기준 · 지난 '+actualDayCount+'일 ('+(actualDayCount?fmtDateShort(monthStart)+'~'+fmtDateShort(actualCutoff):'해당 없음')+'): 실제값 · 이후 '+expectedDayCount+'일: 매출·광고비는 현재 실적 일평균, 기타매출·비용은 일별 예상값';
   var breakEvenHtml='';
   if(projectionMode==='settlementForecast'){
-    var revenueWithoutFutureOwn=projectedRevenue-ownDailyForecast*futureOwnSettlementDays;
+    var revenueWithoutFutureOwn=projectedRevenue+incomeActual+incomeFuture-ownDailyForecast*futureOwnSettlementDays;
     var totalProjectedCost=projectedAd+projectedOrder+projectedFixed+projectedVariable+projectedRepay;
     var requiredDaily=futureOwnSettlementDays>0?Math.max(0,(totalProjectedCost-revenueWithoutFutureOwn)/futureOwnSettlementDays):0;
     var dailyGap=requiredDaily-ownDailyForecast;
