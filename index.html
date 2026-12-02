@@ -1345,6 +1345,7 @@
 
 <script>
 var rawRows = [];
+var simulationBalanceRows = [];
 var monthScenarios = [0,0,0,0,0,0,0]; // 6~12월
 var monthOverrides = {}; // { '26-06': {revenue:.., fixed:.., order:.., ad:.., variable:.., repay:..} } — 직접 입력한 값(시나리오%보다 우선 적용)
 
@@ -1817,9 +1818,17 @@ function getSimulationToday(now){
 function getSimulationOpening(today){
   var previous=new Date(today.getFullYear(),today.getMonth(),0);
   var key=monthKeyFromYM(previous.getFullYear(),previous.getMonth());
-  var closing=rawRows.find(function(r){return r.basis==='확정'&&r.month===key});
-  if(!closing)return {amount:0,source:'전월 말 잔액 미확정 · 미반영'};
-  return {amount:((Number(closing.openingBalance)||0)+mdRawCashFlow(closing))*10000,source:(previous.getMonth()+1)+'월 말 현재 잔액'};
+  var previousLabel=(previous.getMonth()+1)+'월 말 잔액';
+  var closing=rawRows.find(function(r){return r.month===key&&r.basis==='확정'&&r.openingBalanceEntered!==false});
+  if(closing)return {amount:((Number(closing.openingBalance)||0)+mdRawCashFlow(closing))*10000,source:previousLabel};
+
+  var currentKey=monthKeyFromYM(today.getFullYear(),today.getMonth());
+  var current=simulationBalanceRows.find(function(r){return r.month===currentKey&&r.openingBalanceEntered});
+  if(current)return {amount:current.openingBalance*10000,source:(today.getMonth()+1)+'월 1일 기초잔액 · 시트 입력값'};
+
+  var pending=simulationBalanceRows.find(function(r){return r.month===key&&r.openingBalanceEntered&&r.sheetCashIncl!==null});
+  if(pending)return {amount:(pending.openingBalance+pending.sheetCashIncl)*10000,source:previousLabel+' · 확정 전 시트 기준'};
+  return {amount:0,source:'전월 말 잔액 자료 없음 · 미반영'};
 }
 function renderDailyCumulative(){
   var host=document.getElementById('meetingEvalHost');if(!host)return;
@@ -2985,16 +2994,17 @@ function parseCsvRows(text){
 
 function parseCSV(text){
   var allRows=parseCsvRows(text);
-  if(allRows.length<2){rawRows=[];renderAll();return}
-  rawRows=allRows.slice(1).map(function(c){
+  simulationBalanceRows=allRows.slice(1).map(function(c){
     // 매출데이터 O1:AE14 — O 월 | P 일평균 | Q 기초잔액 | R 전체매출 | S 기타수입 | T 자본수입(차입금)
     // U 고정비 | V 발주비 | W 광고비 | X 변동비 | Y 상환비 | Z 기타비 | AA 메모 | AB 산정기준
     // AC 현금수지(차입금제외) | AD 현금수지(차입금포함) | AE 차입금 입금일
     var sheetCash=function(v){var n=parseAccountingNumber(String(v==null?'':v).replace(/₩/g,''));return n===null?null:n/10000};
-    return{month:String(c[0]||'').trim(),dailyAvg:pn(c[1]),openingBalance:pn(c[2]),revenue:pn(c[3]),otherIncome:pn(c[4]),capital:pn(c[5]),
+    var opening=sheetCash(c[2]);
+    return{month:String(c[0]||'').trim(),dailyAvg:pn(c[1]),openingBalance:opening??0,openingBalanceEntered:opening!==null,revenue:pn(c[3]),otherIncome:pn(c[4]),capital:pn(c[5]),
            fixed:pn(c[6]),order:pn(c[7]),ad:pn(c[8]),variable:pn(c[9]),repay:pn(c[10]),otherCost:pn(c[11]),
            memo:c[12]||'',basis:String(c[13]||'').trim(),sheetCashExcl:sheetCash(c[14]),sheetCashIncl:sheetCash(c[15]),capitalDate:normalizeDate(c[16]||'')};
-  }).filter(function(r){return /^26-(0[1-9]|1[0-2])$/.test(r.month)&&r.basis.trim()==='확정'});
+  });
+  rawRows=simulationBalanceRows.filter(function(r){return /^26-(0[1-9]|1[0-2])$/.test(r.month)&&r.basis==='확정'});
   rawRows.forEach(function(r){
     var full=r.revenue+r.otherIncome+r.capital-(r.fixed+r.order+r.ad+r.variable+r.repay+r.otherCost);
     if(r.sheetCashExcl!==null&&Math.abs(full-r.sheetCashExcl)>0.01)console.warn('[진단] '+r.month+' 현금수지 재계산값과 시트 AC열이 다릅니다:',full,r.sheetCashExcl);
