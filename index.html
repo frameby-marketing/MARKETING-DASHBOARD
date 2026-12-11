@@ -926,6 +926,8 @@
 #tab-dashboard .md-blue{color:var(--blue)}
 #tab-dashboard .md-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:22px 24px;min-width:0}
 #tab-dashboard .md-card-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+#tab-dashboard .md-period-head{align-items:flex-start;flex-wrap:nowrap;gap:8px;margin-bottom:0}
+#tab-dashboard .md-period-select{flex:none;max-width:100%;padding:5px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg-card);color:var(--text);font:inherit;font-size:12px}
 #tab-dashboard .md-card h2{margin:0 0 4px;font-size:20px;font-weight:700;letter-spacing:-.5px;color:var(--text)}
 #tab-dashboard .md-card-sub{font-size:12.5px;color:var(--text-muted)}
 #tab-dashboard .md-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--text-sub)}
@@ -1080,13 +1082,17 @@
 
   <div class="md-pair">
     <section class="md-card">
-      <h2>매출이 어디로 나갔나</h2>
-      <div class="md-card-sub">확정 월 누적 &#183; 매출에서 비용을 차례로 빼면 현금수지가 됩니다</div>
+      <div class="md-card-head md-period-head">
+        <div><h2>매출이 어디로 나갔나</h2><div class="md-card-sub" id="monthlyCompositionBasis">확정 월 누적 &#183; 매출에서 비용을 차례로 빼면 현금수지가 됩니다</div></div>
+        <select class="md-period-select" id="monthlyCompositionPeriod" aria-label="매출이 어디로 나갔나 조회 기간"><option value="">누적</option></select>
+      </div>
       <div id="monthlyComposition" style="margin-top:12px"></div>
     </section>
     <section class="md-card">
-      <h2>매출만큼 줄지 않은 비용</h2>
-      <div class="md-card-sub">같은 확정 월 기준 전년 대비 증감률 &#183; 점선이 매출 증감률</div>
+      <div class="md-card-head md-period-head">
+        <div><h2>매출만큼 줄지 않은 비용</h2><div class="md-card-sub" id="monthlyCostChangeBasis">같은 확정 월 기준 전년 대비 증감률 &#183; 점선이 매출 증감률</div></div>
+        <select class="md-period-select" id="monthlyCostChangePeriod" aria-label="매출만큼 줄지 않은 비용 조회 기간"><option value="">누적</option></select>
+      </div>
       <div id="monthlyCostChange" style="margin-top:12px"></div>
     </section>
   </div>
@@ -4953,7 +4959,7 @@ function renderMonthlyDashboard(rows){
   var sum=function(list,key){return list.reduce(function(v,r){return v+(Number(r[key])||0)},0)};
   var change=function(a,b){return b?((a/b-1)*100):0};
   var include=MONTHLY_FINANCE_MODE==='include',cnt=rows.length||1,oldCnt=old.length||1;
-  var revenue=sum(rows,'revenueAdj'),profit=sum(rows,'profit'),cost=sum(rows,'totalCost'),capital=include?sum(rows,'capital'):0,otherIncome=sum(rows,'otherIncome');
+  var revenue=sum(rows,'revenueAdj'),profit=sum(rows,'profit'),cost=sum(rows,'totalCost'),otherIncome=sum(rows,'otherIncome');
   // 실제 잔액: 1월 기초잔액 + 차입/상환을 포함한 전체 현금 흐름
   var sortedRows=rows.slice().sort(function(a,b){return a.month<b.month?-1:1});
   var lastRow=sortedRows[sortedRows.length-1];
@@ -4998,24 +5004,54 @@ function renderMonthlyDashboard(rows){
   // 폭포 차트
   var categories=[['고정비','fixed'],['발주비','order'],['광고비','ad'],['변동비','variable'],['기타비','otherCost']];
   if(include)categories.push(['상환비','repay']);
-  var parts=[{label:'매출',value:revenue,kind:'in'}];
-  if(otherIncome)parts.push({label:'기타수입',value:otherIncome,kind:'in',color:'var(--green)'});
-  if(capital)parts.push({label:'차입금',value:capital,kind:'in',color:'var(--accent)'});
-  categories.forEach(function(c){parts.push({label:c[0],value:sum(rows,c[1]),kind:'out'})});
-  parts.push({label:'현금수지',value:profit,kind:'total'});
-  var comp=document.getElementById('monthlyComposition');
-  if(comp){mdWaterfall(comp,parts,revenue);comp.insertAdjacentHTML('beforeend','<div class="md-foot">막대 아래 %는 매출 대비 비중 · 비용 합계 '+mdMoney(cost)+'(기타비 포함) = 매출의 '+mdPct(revenue?cost/revenue*100:0)+'</div>')}
-
-  // 항목별 증감률
-  var details=categories.map(function(c){var nw=sum(rows,c[1]),o=sum(old,c[1]);return{name:c[0],now:nw,prior:o,nowAvg:nw/cnt,priorAvg:o/oldCnt,rateNow:revenue?nw/revenue*100:0,rateOld:priorRevenue?o/priorRevenue*100:0,delta:change(nw,o)}});
-  var changeItems=details.filter(function(d){return d.prior>0}).sort(function(a,b){return b.delta-a.delta});
-  var cc=document.getElementById('monthlyCostChange');
-  if(cc){
-    mdCostChange(cc,changeItems,revDelta);
-    var better=changeItems.filter(function(d){return d.delta<=revDelta}).map(function(d){return d.name}),worse=changeItems.filter(function(d){return d.delta>revDelta}).map(function(d){return d.name});
-    var note=!worse.length?'모든 비용 항목이 매출보다 더 크게 줄어 매출 대비 비중이 낮아졌습니다.':(better.length?'<b class="md-blue">'+better.join('·')+'</b>만 매출보다 빠르게 줄었고, <b class="md-red">'+worse.join('·')+'</b>는 매출 변화를 따라가지 못해 비중이 올라갔습니다.':'<b class="md-red">모든 비용 항목</b>이 매출 변화를 따라가지 못해 비중이 올라갔습니다.');
-    cc.insertAdjacentHTML('beforeend','<div class="md-note">'+note+'</div>');
+  function bindChartPeriod(id,cumulativeBasis,monthlyBasis,render){
+    var chart=document.getElementById(id),select=document.getElementById(id+'Period'),basis=document.getElementById(id+'Basis');
+    if(!chart||!select||!basis)return;
+    if(select.options.length===1){
+      for(var month=1;month<=12;month++)select.add(new Option(month+'월','26-'+pad2(month)));
+    }
+    function update(){
+      var selected=select.value,monthly=byMonth[selected],label=selected?Number(selected.slice(-2))+'월':'';
+      basis.textContent=selected?monthlyBasis(label):cumulativeBasis;
+      if(selected&&!monthly){chart.innerHTML='<div class="md-note">'+label+' 확정 실적이 아직 없습니다.</div>';return}
+      render(chart,selected?[monthly]:rows,selected);
+    }
+    select.onchange=update;
+    update();
   }
+  bindChartPeriod('monthlyComposition','확정 월 누적 · 매출에서 비용을 차례로 빼면 현금수지가 됩니다',function(label){
+    return label+' 확정 실적 · 매출에서 비용을 차례로 빼면 현금수지가 됩니다';
+  },function(chart,periodRows){
+    var sales=sum(periodRows,'revenueAdj'),income=sum(periodRows,'otherIncome'),borrowing=include?sum(periodRows,'capital'):0,costs=sum(periodRows,'totalCost');
+    var parts=[{label:'매출',value:sales,kind:'in'}];
+    if(income)parts.push({label:'기타수입',value:income,kind:'in',color:'var(--green)'});
+    if(borrowing)parts.push({label:'차입금',value:borrowing,kind:'in',color:'var(--accent)'});
+    categories.forEach(function(c){parts.push({label:c[0],value:sum(periodRows,c[1]),kind:'out'})});
+    parts.push({label:'현금수지',value:sum(periodRows,'profit'),kind:'total'});
+    mdWaterfall(chart,parts,sales);
+    chart.insertAdjacentHTML('beforeend','<div class="md-foot">막대 아래 %는 매출 대비 비중 · 비용 합계 '+mdMoney(costs)+'(기타비 포함) = 매출의 '+mdPct(sales?costs/sales*100:0)+'</div>');
+  });
+
+  function costDetails(current,previous,sales,previousSales){
+    return categories.map(function(c){
+      var nw=sum(current,c[1]),o=sum(previous,c[1]);
+      return {name:c[0],now:nw,prior:o,nowAvg:nw/(current.length||1),priorAvg:o/(previous.length||1),rateNow:sales?nw/sales*100:0,rateOld:previousSales?o/previousSales*100:0,delta:change(nw,o)};
+    });
+  }
+  var details=costDetails(rows,old,revenue,priorRevenue);
+  bindChartPeriod('monthlyCostChange','같은 확정 월 기준 전년 대비 증감률 · 점선이 매출 증감률',function(label){
+    return '2026년 '+label+'과 2025년 '+label+' 비교 · 점선이 매출 증감률';
+  },function(chart,periodRows,selected){
+    var previous=selected?[historical2025ForComparison(HIST_2025[Number(selected.slice(-2))-1])].filter(Boolean):old;
+    var sales=sum(periodRows,'revenueAdj'),previousSales=sum(previous,'revenue'),salesDelta=change(sales,previousSales);
+    var changeItems=(selected?costDetails(periodRows,previous,sales,previousSales):details).filter(function(d){return d.prior>0}).sort(function(a,b){return b.delta-a.delta});
+    if(selected&&(!previousSales||!changeItems.length)){chart.innerHTML='<div class="md-note">전년 동월 비교에 필요한 실적이 없습니다.</div>';return}
+    mdCostChange(chart,changeItems,salesDelta);
+    var better=changeItems.filter(function(d){return d.delta<=salesDelta}).map(function(d){return d.name}),worse=changeItems.filter(function(d){return d.delta>salesDelta}).map(function(d){return d.name});
+    var note=!worse.length?'모든 비용 항목이 매출보다 더 크게 줄어 매출 대비 비중이 낮아졌습니다.':(better.length?'<b class="md-blue">'+better.join('·')+'</b>만 매출보다 빠르게 줄었고, <b class="md-red">'+worse.join('·')+'</b>는 매출 변화를 따라가지 못해 비중이 올라갔습니다.':'<b class="md-red">모든 비용 항목</b>이 매출 변화를 따라가지 못해 비중이 올라갔습니다.');
+    if(selected)note=worse.length?'매출 대비 비중이 높아진 항목 · <b class="md-red">'+worse.join('·')+'</b>':'전년 동월보다 매출 대비 비중이 높아진 비교 항목이 없습니다.';
+    chart.insertAdjacentHTML('beforeend','<div class="md-note">'+note+'</div>');
+  });
 
   // 상세 표
   var body=document.getElementById('monthlyDetailBody');
