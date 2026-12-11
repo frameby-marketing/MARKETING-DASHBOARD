@@ -1108,7 +1108,7 @@
     <div class="md-table-legend"><span><svg width="4" height="14" aria-hidden="true"><rect width="2" height="14" style="fill:var(--text)"/></svg>25년 비중 위치</span><span id="monthlyDetailFoot"></span></div>
   </section>
   <section class="md-card">
-    <div class="md-card-head"><div><h2>6월 예측 대비 하반기 현금 수지</h2><div class="md-card-sub">7~12월 · 차입금과 상환비 포함 · 기초잔액 제외</div></div></div>
+    <div class="md-card-head"><div><h2>6월 예측 대비 하반기 현금 수지</h2><div class="md-card-sub">7~12월 · 차입금과 상환비 포함 · 기초잔액 제외</div></div><button type="button" class="header-action-btn" id="juneCashChartMode" aria-controls="juneCashComparison">꺾은선으로 보기</button></div>
     <div id="juneCashComparison"></div>
   </section>
 </div>
@@ -5106,10 +5106,19 @@ function renderMonthlyDashboard(rows){
 // June forecast and current monthly cash flow, in 만원.
 var JUNE_CASH_FORECAST=[-3600,500,2300,900,200,1200];
 var decemberCashForecast=null;
+var juneCashChartMode='bars';
 
 function renderJuneCashComparison(){
   var el=document.getElementById('juneCashComparison');
   if(!el)return;
+  var lineMode=juneCashChartMode==='line',button=document.getElementById('juneCashChartMode');
+  if(button){
+    button.textContent=lineMode?'막대그래프로 보기':'꺾은선으로 보기';
+    button.onclick=function(){
+      juneCashChartMode=lineMode?'bars':'line';
+      renderJuneCashComparison();
+    };
+  }
   var months=JUNE_CASH_FORECAST.map(function(plan,i){
     var month=i+7,actual=rawRows.find(function(row){return row.month==='26-'+pad2(month)&&row.basis==='확정'});
     var current=actual?mdRawCashFlow(actual):month===12?decemberCashForecast:null;
@@ -5117,7 +5126,7 @@ function renderJuneCashComparison(){
   });
 
   var values=months.flatMap(function(row){return mdIsNum(row.current)?[row.plan,row.current]:[row.plan]});
-  var W=900,H=240,L=60,R=12,T=14,PH=178,slot=(W-L-R)/months.length;
+  var W=900,H=270,L=60,R=12,T=28,PH=183,slot=(W-L-R)/months.length;
   var min=Math.min(0,...values),max=Math.max(0,...values),step=mdNiceStep(max-min,5);
   var lo=Math.floor(min/step)*step,hi=Math.ceil(max/step)*step;
   var y=function(v){return T+(hi-v)/(hi-lo)*PH},zero=y(0),svg='';
@@ -5126,14 +5135,30 @@ function renderJuneCashComparison(){
     svg+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+gy+'" y2="'+gy+'" style="stroke:'+(tick===0?'var(--text-sub)':'var(--border)')+'"/>';
     svg+=mdText(L-8,gy+4,mdComma(tick),{anchor:'end'});
   }
+  function monthX(i){return L+slot*(i+.5)}
+  if(lineMode){
+    function point(i,value){return monthX(i)+','+y(value)}
+    var planPoints=months.map(function(row,i){return point(i,row.plan)}).join(' ');
+    svg+='<polyline points="'+planPoints+'" fill="none" style="stroke:var(--text-muted)" stroke-width="2.5" stroke-dasharray="6 5"/>';
+    months.forEach(function(row,i){
+      var previous=months[i-1];
+      if(!previous||!mdIsNum(previous.current)||!mdIsNum(row.current))return;
+      var estimated=row.status==='월말 예측'||previous.status==='월말 예측';
+      svg+='<polyline points="'+point(i-1,previous.current)+' '+point(i,row.current)+'" fill="none" style="stroke:var('+(estimated?'--accent':'--blue')+')" stroke-width="3"'+(estimated?' stroke-dasharray="5 4"':'')+'/>';
+    });
+  }
   months.forEach(function(row,i){
-    var x=L+slot*(i+.5);
-    function bar(value,offset,color,label){
+    var x=monthX(i);
+    function mark(value,offset,color,label){
       if(!mdIsNum(value))return '';
-      return '<rect x="'+(x+offset)+'" y="'+Math.min(zero,y(value))+'" width="22" height="'+Math.max(2,Math.abs(y(value)-zero))+'" rx="2" style="fill:'+color+'"><title>'+row.month+'월 '+label+' '+mdWon(value,true)+'</title></rect>';
+      var title='<title>'+row.month+'월 '+label+' '+mdWon(value,true)+'</title>';
+      if(lineMode)return '<circle cx="'+x+'" cy="'+y(value)+'" r="4" style="fill:'+color+'">'+title+'</circle>';
+      var end=y(value),labelY=end+(value<0?14:-7);
+      return '<rect x="'+(x+offset-11)+'" y="'+Math.min(zero,end)+'" width="22" height="'+Math.max(2,Math.abs(end-zero))+'" rx="2" style="fill:'+color+'">'+title+'</rect>'+
+        mdText(x+offset,labelY,mdComma(value,true),{size:12,weight:700,mono:true,color:color});
     }
-    svg+=bar(row.plan,-25,'var(--text-muted)','6월 예측');
-    svg+=bar(row.current,3,row.status==='확정'?'var(--blue)':'var(--accent)','현재 '+row.status);
+    svg+=mark(row.plan,-27,'var(--text-muted)','6월 예측');
+    svg+=mark(row.current,27,row.status==='확정'?'var(--blue)':'var(--accent)','현재 '+row.status);
     svg+=mdText(x,H-26,row.month+'월',{weight:700});
     svg+=mdText(x,H-9,row.status,{size:11});
   });
@@ -5149,7 +5174,8 @@ function renderJuneCashComparison(){
     var delta=mdIsNum(row.current)?row.current-row.plan:null;
     return '<tr><td>'+row.month+'월</td><td class="md-num">'+mdWon(row.plan,true)+'</td><td class="md-num">'+mdWon(row.current,true)+'</td><td>'+row.status+'</td><td class="md-num '+mdCls(delta)+'">'+mdWon(delta,true)+'</td></tr>';
   }).join('');
-  el.innerHTML='<div class="md-card-sub">회색 6월 예측 · 파란색 확정 · 보라색 월말 예측 · 그래프 단위 만원</div>'+
+  var legend=lineMode?'회색 점선 6월 예측 · 파란색 실선 확정 · 보라색 점선 월말 예측':'회색 6월 예측 · 파란색 확정 · 보라색 월말 예측';
+  el.innerHTML='<div class="md-card-sub">'+legend+' · 그래프 단위 만원</div>'+
     '<div class="md-table-scroll"><div style="min-width:560px">'+mdSvg(W,H,'6월 예측과 현재 월별 현금 수지 비교',svg)+'</div></div>'+summary+
     '<div class="md-table-scroll"><table class="md-table"><thead><tr><th>월</th><th>6월 예측</th><th>현재</th><th>현재 기준</th><th>차이</th></tr></thead><tbody>'+table+'</tbody></table></div>';
 }
