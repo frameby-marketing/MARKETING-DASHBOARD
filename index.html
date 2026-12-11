@@ -5136,6 +5136,7 @@ function renderJuneCashComparison(){
     svg+=mdText(L-8,gy+4,mdComma(tick),{anchor:'end'});
   }
   function monthX(i){return L+slot*(i+.5)}
+  function actualColor(value){return value<0?'var(--red)':'var(--blue)'}
   if(lineMode){
     function point(i,value){return monthX(i)+','+y(value)}
     var planPoints=months.map(function(row,i){return point(i,row.plan)}).join(' ');
@@ -5144,21 +5145,36 @@ function renderJuneCashComparison(){
       var previous=months[i-1];
       if(!previous||!mdIsNum(previous.current)||!mdIsNum(row.current))return;
       var estimated=row.status==='월말 예측'||previous.status==='월말 예측';
-      svg+='<polyline points="'+point(i-1,previous.current)+' '+point(i,row.current)+'" fill="none" style="stroke:var('+(estimated?'--accent':'--blue')+')" stroke-width="3"'+(estimated?' stroke-dasharray="5 4"':'')+'/>';
+      var start=point(i-1,previous.current),end=point(i,row.current);
+      function segment(from,to,color,dashed){
+        return '<polyline points="'+from+' '+to+'" fill="none" style="stroke:'+color+'" stroke-width="3"'+(dashed?' stroke-dasharray="5 4"':'')+'/>';
+      }
+      if(estimated){
+        svg+=segment(start,end,'var(--accent)',true);
+      }else if(previous.current*row.current<0){
+        var crossing=(monthX(i-1)+slot*Math.abs(previous.current)/(Math.abs(previous.current)+Math.abs(row.current)))+','+zero;
+        svg+=segment(start,crossing,actualColor(previous.current),false)+segment(crossing,end,actualColor(row.current),false);
+      }else{
+        svg+=segment(start,end,actualColor(row.current||previous.current),false);
+      }
     });
   }
   months.forEach(function(row,i){
     var x=monthX(i);
-    function mark(value,offset,color,label){
+    var planAbove=!mdIsNum(row.current)||row.plan>=row.current;
+    function mark(value,offset,color,label,labelAbove){
       if(!mdIsNum(value))return '';
       var title='<title>'+row.month+'월 '+label+' '+mdWon(value,true)+'</title>';
-      if(lineMode)return '<circle cx="'+x+'" cy="'+y(value)+'" r="4" style="fill:'+color+'">'+title+'</circle>';
       var end=y(value),labelY=end+(value<0?14:-7);
+      if(lineMode){
+        return '<circle cx="'+x+'" cy="'+end+'" r="4" style="fill:'+color+'">'+title+'</circle>'+
+          mdText(x,end+(labelAbove?-9:16),mdComma(value,true),{size:12,weight:700,mono:true,color:color});
+      }
       return '<rect x="'+(x+offset-11)+'" y="'+Math.min(zero,end)+'" width="22" height="'+Math.max(2,Math.abs(end-zero))+'" rx="2" style="fill:'+color+'">'+title+'</rect>'+
         mdText(x+offset,labelY,mdComma(value,true),{size:12,weight:700,mono:true,color:color});
     }
-    svg+=mark(row.plan,-27,'var(--text-muted)','6월 예측');
-    svg+=mark(row.current,27,row.status==='확정'?'var(--blue)':'var(--accent)','현재 '+row.status);
+    svg+=mark(row.plan,-27,'var(--text-muted)','6월 예측',planAbove);
+    svg+=mark(row.current,27,row.status==='확정'?actualColor(row.current):'var(--accent)','현재 '+row.status,!planAbove);
     svg+=mdText(x,H-26,row.month+'월',{weight:700});
     svg+=mdText(x,H-9,row.status,{size:11});
   });
@@ -5174,7 +5190,7 @@ function renderJuneCashComparison(){
     var delta=mdIsNum(row.current)?row.current-row.plan:null;
     return '<tr><td>'+row.month+'월</td><td class="md-num">'+mdWon(row.plan,true)+'</td><td class="md-num">'+mdWon(row.current,true)+'</td><td>'+row.status+'</td><td class="md-num '+mdCls(delta)+'">'+mdWon(delta,true)+'</td></tr>';
   }).join('');
-  var legend=lineMode?'회색 점선 6월 예측 · 파란색 실선 확정 · 보라색 점선 월말 예측':'회색 6월 예측 · 파란색 확정 · 보라색 월말 예측';
+  var legend=lineMode?'회색 점선 6월 예측 · 확정 실선 흑자 파랑 / 적자 빨강 · 보라색 점선 월말 예측':'회색 6월 예측 · 확정 흑자 파랑 / 적자 빨강 · 보라색 월말 예측';
   el.innerHTML='<div class="md-card-sub">'+legend+' · 그래프 단위 만원</div>'+
     '<div class="md-table-scroll"><div style="min-width:560px">'+mdSvg(W,H,'6월 예측과 현재 월별 현금 수지 비교',svg)+'</div></div>'+summary+
     '<div class="md-table-scroll"><table class="md-table"><thead><tr><th>월</th><th>6월 예측</th><th>현재</th><th>현재 기준</th><th>차이</th></tr></thead><tbody>'+table+'</tbody></table></div>';
